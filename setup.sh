@@ -21,3 +21,6 @@ docker compose up -d
 if ! grep -q '/app/backup.sh' /etc/crontab; then
     echo '30 2 * * * root /app/backup.sh >> /var/log/backup.log 2>&1' >> /etc/crontab
 fi
+
+# Convenience: cd into /app on login
+grep -q 'cd /app' /etc/profile || echo 'cd /app' >> /etc/profile
