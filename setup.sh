@@ -23,4 +23,4 @@ if ! grep -q '/app/backup.sh' /etc/crontab; then
 fi
 
 # Convenience: cd into /app on login
-grep -q 'cd /app' /etc/profile || echo 'cd /app' >> /etc/profile
+grep -qxF 'cd /app' /etc/profile || echo 'cd /app' >> /etc/profile
