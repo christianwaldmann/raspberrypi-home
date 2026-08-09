@@ -86,7 +86,7 @@ sudo cp "${USER_DATA}" "${BOOT_MOUNT}/user-data"
 
 # WiFi regulatory domain (needed for the wireless adapter to be usable)
 sudo sed -i -e 's/\s*cfg80211.ieee80211_regdom=\S*//' \
-    -e 's/\(.*\)/\1 cfg80211.ieee80211_regdom=DE/' "${BOOT_MOUNT}/cmdline.txt"
+    -e '1s/\(.*\)/\1 cfg80211.ieee80211_regdom=DE/' "${BOOT_MOUNT}/cmdline.txt"
 
 sudo umount "${BOOT_MOUNT}"
 
@@ -112,6 +112,13 @@ sudo install -m 600 -o root -g root "${WIFI_CONN}" \
 # Keep cloud-init out of networking entirely
 sudo tee "${ROOT_MOUNT}/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg" > /dev/null <<'EOF'
 network: {config: disabled}
+EOF
+
+# Pre-enable the WiFi radio: the base image ships WirelessEnabled=false, and
+# without this cloud-init can stall on network-online before runcmd unblocks it
+sudo tee "${ROOT_MOUNT}/var/lib/NetworkManager/NetworkManager.state" > /dev/null <<'EOF'
+[main]
+WirelessEnabled=true
 EOF
 
 sudo umount "${ROOT_MOUNT}"
