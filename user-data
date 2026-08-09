@@ -1,0 +1,5 @@
+#cloud-config
+runcmd:
+  - git clone https://github.com/christianwaldmann/raspberrypi-home.git /app
+  - chmod 0755 /app/setup.sh
+  - /app/setup.sh
