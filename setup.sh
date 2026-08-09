@@ -6,12 +6,17 @@ if [[ -f /root/.ssh/storagebox ]]; then
     chmod 600 /root/.ssh/storagebox
 fi
 
+chmod 600 /root/.env
+
+# Pi user owns /app so `git pull` in update-config.sh works (cloud-init clones as root)
+chown -R pi:pi /app
+
 cp /root/.env /app/.env
 chmod 600 /app/.env
 
 cd /app
 docker compose up -d
 
-if ! grep -q '/app/backup' /etc/crontab; then
-    echo '30 2 * * * root /app/backup >> /var/log/backup.log 2>&1' >> /etc/crontab
+if ! grep -q '/app/backup.sh' /etc/crontab; then
+    echo '30 2 * * * root /app/backup.sh >> /var/log/backup.log 2>&1' >> /etc/crontab
 fi
