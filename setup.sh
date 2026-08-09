@@ -12,6 +12,7 @@ chmod 600 /root/.env
 chown -R pi:pi /app
 
 cp /root/.env /app/.env
+chown pi:pi /app/.env
 chmod 600 /app/.env
 
 cd /app
