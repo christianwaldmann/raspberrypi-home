@@ -20,6 +20,8 @@ STORAGEBOX_KEY_PATH="${STORAGEBOX_KEY_PATH:-${HOME}/.ssh/storagebox}"
 : "${WIFI_PASSWORD:?Set WIFI_PASSWORD in .env.local}"
 SSH_PUBLIC_KEY_PATH="${SSH_PUBLIC_KEY_PATH:-${HOME}/.ssh/id_rsa.pub}"
 SSH_PUBKEY="$(cat "${SSH_PUBLIC_KEY_PATH}")"
+[[ -n "${SSH_PUBKEY}" ]] || { echo "No SSH public key found at ${SSH_PUBLIC_KEY_PATH}" >&2; exit 1; }
+command -v envsubst >/dev/null 2>&1 || { echo "envsubst (gettext) is required" >&2; exit 1; }
 
 echo "Select device to flash:"
 devices=$(lsblk -d -o NAME,SIZE,MODEL -n | grep -v "loop" | grep -v "ram")
@@ -53,7 +55,7 @@ ROOT_MOUNT="$(mktemp -d)"
 cleanup() {
     sudo umount "${ROOT_MOUNT}" 2>/dev/null || true
     sudo umount "${BOOT_MOUNT}" 2>/dev/null || true
-    rm -f "${USER_DATA}" 2>/dev/null || true
+    rm -f "${USER_DATA:-}" 2>/dev/null || true
     rmdir "${ROOT_MOUNT}" 2>/dev/null || true
     rmdir "${BOOT_MOUNT}" 2>/dev/null || true
 }
