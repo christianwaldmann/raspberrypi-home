@@ -64,11 +64,11 @@ trap cleanup EXIT
 USER_DATA="$(mktemp)"
 export WIFI_SSID WIFI_PASSWORD SSH_PUBKEY
 envsubst '$WIFI_SSID $WIFI_PASSWORD $SSH_PUBKEY' \
-  < "${SCRIPT_DIR}/../bootstrap/user-data.tpl" > "${USER_DATA}"
+  < "${SCRIPT_DIR}/bootstrap/user-data.tpl" > "${USER_DATA}"
 
 WIFI_CONN="$(mktemp)"
 envsubst '$WIFI_SSID $WIFI_PASSWORD' \
-  < "${SCRIPT_DIR}/../bootstrap/homewifi.nmconnection.tpl" > "${WIFI_CONN}"
+  < "${SCRIPT_DIR}/bootstrap/homewifi.nmconnection.tpl" > "${WIFI_CONN}"
 
 sudo mount "${BOOT_PART}" "${BOOT_MOUNT}"
 sudo tee "${BOOT_MOUNT}/meta-data" > /dev/null <<EOF
