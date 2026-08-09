@@ -2,8 +2,6 @@
 set -euo pipefail
 
 IMAGE="${1:?Usage: $0 <base-image.img>}"
-
-# Source secrets from gitignored local file (validated before flashing)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ -f "${SCRIPT_DIR}/.env.local" ]]; then
     set -a
@@ -36,7 +34,6 @@ echo "WARNING: All data on /dev/${device} will be erased!"
 read -r -p "Continue? (yes/no): " confirm
 [[ "$confirm" == "yes" ]] || { echo "Aborted."; exit 1; }
 
-# Flash image
 sudo dd if="${IMAGE}" of="/dev/${device}" bs=4M status=progress
 sudo sync
 sudo udevadm settle
@@ -62,11 +59,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Write the NoCloud seed onto the BOOT partition (/boot/firmware).
-# Raspberry Pi OS sets datasource.NoCloud.seedfrom=file:///boot/firmware and
-# ships a comments-only default user-data there; that seedfrom OVERRIDES any
-# seed in /var/lib/cloud/seed/nocloud-net, so the seed must live here.
-# Render the NoCloud seed from the committed template (no secrets in git)
+# Render seed + WiFi config from templates (no secrets in git). The seed must
+# live on /boot/firmware: raspios's seedfrom overrides any other location.
 USER_DATA="$(mktemp)"
 export WIFI_SSID WIFI_PASSWORD SSH_PUBKEY
 envsubst '$WIFI_SSID $WIFI_PASSWORD $SSH_PUBKEY' \
@@ -90,7 +84,6 @@ sudo sed -i -e 's/\s*cfg80211.ieee80211_regdom=\S*//' \
 
 sudo umount "${BOOT_MOUNT}"
 
-# Write secrets onto the root partition
 sudo mount "${ROOT_PART}" "${ROOT_MOUNT}"
 
 sudo install -d -m 700 "${ROOT_MOUNT}/root/.ssh"
@@ -109,13 +102,12 @@ sudo install -d -m 700 "${ROOT_MOUNT}/etc/NetworkManager/system-connections"
 sudo install -m 600 -o root -g root "${WIFI_CONN}" \
   "${ROOT_MOUNT}/etc/NetworkManager/system-connections/homewifi.nmconnection"
 
-# Keep cloud-init out of networking entirely
 sudo tee "${ROOT_MOUNT}/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg" > /dev/null <<'EOF'
 network: {config: disabled}
 EOF
 
-# Pre-enable the WiFi radio: the base image ships WirelessEnabled=false, and
-# without this cloud-init can stall on network-online before runcmd unblocks it
+# Pre-enable the WiFi radio: the base image ships WirelessEnabled=false, which
+# would keep NetworkManager from using the flashed keyfile
 sudo tee "${ROOT_MOUNT}/var/lib/NetworkManager/NetworkManager.state" > /dev/null <<'EOF'
 [main]
 WirelessEnabled=true
