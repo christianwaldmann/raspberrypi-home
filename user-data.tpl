@@ -7,7 +7,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     lock_passwd: true
     ssh_authorized_keys:
-      - ${SSH_PUBKEY}
+      - "${SSH_PUBKEY}"
 
 ssh_pwauth: false
 

@@ -16,6 +16,10 @@ fi
 : "${SAMBA_PERSONAL_PASSWORD:?Set SAMBA_PERSONAL_PASSWORD in .env.local}"
 : "${SAMBA_MUSIC_PASSWORD:?Set SAMBA_MUSIC_PASSWORD in .env.local}"
 STORAGEBOX_KEY_PATH="${STORAGEBOX_KEY_PATH:-${HOME}/.ssh/storagebox}"
+: "${WIFI_SSID:?Set WIFI_SSID in .env.local}"
+: "${WIFI_PASSWORD:?Set WIFI_PASSWORD in .env.local}"
+SSH_PUBLIC_KEY_PATH="${SSH_PUBLIC_KEY_PATH:-${HOME}/.ssh/id_rsa.pub}"
+SSH_PUBKEY="$(cat "${SSH_PUBLIC_KEY_PATH}")"
 
 echo "Select device to flash:"
 devices=$(lsblk -d -o NAME,SIZE,MODEL -n | grep -v "loop" | grep -v "ram")
@@ -49,6 +53,7 @@ ROOT_MOUNT="$(mktemp -d)"
 cleanup() {
     sudo umount "${ROOT_MOUNT}" 2>/dev/null || true
     sudo umount "${BOOT_MOUNT}" 2>/dev/null || true
+    rm -f "${USER_DATA}" 2>/dev/null || true
     rmdir "${ROOT_MOUNT}" 2>/dev/null || true
     rmdir "${BOOT_MOUNT}" 2>/dev/null || true
 }
@@ -58,13 +63,18 @@ trap cleanup EXIT
 # Raspberry Pi OS sets datasource.NoCloud.seedfrom=file:///boot/firmware and
 # ships a comments-only default user-data there; that seedfrom OVERRIDES any
 # seed in /var/lib/cloud/seed/nocloud-net, so the seed must live here.
+# Render the NoCloud seed from the committed template (no secrets in git)
+USER_DATA="$(mktemp)"
+export WIFI_SSID WIFI_PASSWORD SSH_PUBKEY
+envsubst '$WIFI_SSID $WIFI_PASSWORD $SSH_PUBKEY' \
+  < "${SCRIPT_DIR}/user-data.tpl" > "${USER_DATA}"
 sudo mount "${BOOT_PART}" "${BOOT_MOUNT}"
 sudo tee "${BOOT_MOUNT}/meta-data" > /dev/null <<EOF
 dsmode: local
 instance-id: iid-$(date +%s)
 local-hostname: raspberrypi
 EOF
-sudo cp "${SCRIPT_DIR}/user-data" "${BOOT_MOUNT}/user-data"
+sudo cp "${USER_DATA}" "${BOOT_MOUNT}/user-data"
 sudo umount "${BOOT_MOUNT}"
 
 # Write secrets onto the root partition
