@@ -2,13 +2,19 @@
 
 Home-server app config for the Raspberry Pi: samba via docker-compose + STORAGEBOX backup.
 
+## Layout
+
+- `scripts/` — laptop-side tools you run on your computer: `flash.sh`, `update-config.sh`
+- `config/` — the app that runs on the Pi (cloned to `/app`, so it lives at `/app/config`): `docker-compose.yaml`, `setup.sh`, `backup.sh`, `update-config.sh`
+- `bootstrap/` — first-boot templates rendered by `flash.sh`: `user-data.tpl`, `homewifi.nmconnection.tpl`
+
 ## Flash a new SD card
 
 ```bash
 ./scripts/flash.sh /path/to/base-image.img
 ```
 
-Flash writes the cloud-init seed (`user-data`) and your secrets onto the SD card. On first boot the Pi clones this repo to `/app` and runs `setup.sh`.
+Flash writes the cloud-init seed and your secrets onto the SD card. On first boot the Pi clones this repo to `/app` and runs `config/setup.sh`.
 
 Before flashing, `.env.local` must also contain `WIFI_SSID`, `WIFI_PASSWORD`, and optionally `SSH_PUBLIC_KEY_PATH` (defaults to `~/.ssh/id_rsa.pub`). These are rendered into the cloud-init seed and a NetworkManager keyfile at flash time and are never committed.
 
@@ -17,6 +23,8 @@ Before flashing, `.env.local` must also contain `WIFI_SSID`, `WIFI_PASSWORD`, an
 ```bash
 ./scripts/update-config.sh
 ```
+
+This SSHes into the Pi and runs `config/update-config.sh` in `/app/config` (git pull + `docker compose up -d`).
 
 ## Secrets (never committed)
 

@@ -15,9 +15,9 @@ jobs:
         env:
           SAMBA_PERSONAL_PASSWORD: ci-dummy
           SAMBA_MUSIC_PASSWORD: ci-dummy
-        run: docker compose -f docker-compose.yaml config --quiet
+        run: docker compose -f config/docker-compose.yaml config --quiet
 
       - name: Shellcheck scripts
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck
-          shellcheck setup.sh update-config.sh backup.sh scripts/*.sh
+          shellcheck config/*.sh scripts/*.sh

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 set -a
-export $(grep "STORAGEBOX" /app/.env | xargs)
+source /app/config/.env
 set +a
 
 rsync \
