@@ -14,5 +14,5 @@ services:
     # share format: <name;/path>[;browse;readonly;guest;users;admins;writelist;comment]
     # user format: <username;password>[;ID;group;GID]
     command: >
-      -s "personal;/personal;yes;no;no;personal" -u "personal;personal1" -p
-      -s "music;/music;yes;no;no;music" -u "music;music1" -p
+      -s "personal;/personal;yes;no;no;personal" -u "personal;${SAMBA_PERSONAL_PASSWORD:?SAMBA_PERSONAL_PASSWORD not set}" -p
+      -s "music;/music;yes;no;no;music" -u "music;${SAMBA_MUSIC_PASSWORD:?SAMBA_MUSIC_PASSWORD not set}" -p
