@@ -16,3 +16,4 @@ services:
     command: >
       -s "personal;/personal;yes;no;no;personal" -u "personal;${SAMBA_PERSONAL_PASSWORD:?SAMBA_PERSONAL_PASSWORD not set}" -p
       -s "music;/music;yes;no;no;music" -u "music;${SAMBA_MUSIC_PASSWORD:?SAMBA_MUSIC_PASSWORD not set}" -p
+# test
