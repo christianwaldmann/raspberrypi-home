@@ -1,0 +1,23 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate docker-compose
+        env:
+          SAMBA_PERSONAL_PASSWORD: ci-dummy
+          SAMBA_MUSIC_PASSWORD: ci-dummy
+        run: docker compose -f docker-compose.yaml config --quiet
+
+      - name: Shellcheck scripts
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          shellcheck setup.sh update-config.sh backup.sh scripts/*.sh
