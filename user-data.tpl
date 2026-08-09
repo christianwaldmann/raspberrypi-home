@@ -11,16 +11,6 @@ users:
 
 ssh_pwauth: false
 
-network:
-  version: 2
-  wifis:
-    wlan0:
-      access-points:
-        "${WIFI_SSID}":
-          password: "${WIFI_PASSWORD}"
-      dhcp4: true
-      regulatory-domain: DE
-
 runcmd:
   - timedatectl set-ntp true
   - nmcli radio wifi on || true
