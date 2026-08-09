@@ -35,36 +35,51 @@ sudo dd if="${IMAGE}" of="/dev/${device}" bs=4M status=progress
 sudo sync
 sudo udevadm settle
 
-# Partition naming: mmcblk0p2 / nvme0n1p2 vs sda2
+# Partition naming: mmcblk0p1 / nvme0n1p1 vs sda1
 if [[ "$device" == mmcblk* || "$device" == nvme* ]]; then
+    BOOT_PART="/dev/${device}p1"
     ROOT_PART="/dev/${device}p2"
 else
+    BOOT_PART="/dev/${device}1"
     ROOT_PART="/dev/${device}2"
 fi
 
-# Write NoCloud seed + secrets onto the root partition
-MOUNT_DIR="$(mktemp -d)"
-trap 'sudo umount "${MOUNT_DIR}" 2>/dev/null || true; rmdir "${MOUNT_DIR}" 2>/dev/null || true' EXIT
-sudo mount "${ROOT_PART}" "${MOUNT_DIR}"
+BOOT_MOUNT="$(mktemp -d)"
+ROOT_MOUNT="$(mktemp -d)"
+cleanup() {
+    sudo umount "${ROOT_MOUNT}" 2>/dev/null || true
+    sudo umount "${BOOT_MOUNT}" 2>/dev/null || true
+    rmdir "${ROOT_MOUNT}" 2>/dev/null || true
+    rmdir "${BOOT_MOUNT}" 2>/dev/null || true
+}
+trap cleanup EXIT
 
-sudo mkdir -p "${MOUNT_DIR}/var/lib/cloud/seed/nocloud-net"
-sudo tee "${MOUNT_DIR}/var/lib/cloud/seed/nocloud-net/meta-data" > /dev/null <<EOF
+# Write the NoCloud seed onto the BOOT partition (/boot/firmware).
+# Raspberry Pi OS sets datasource.NoCloud.seedfrom=file:///boot/firmware and
+# ships a comments-only default user-data there; that seedfrom OVERRIDES any
+# seed in /var/lib/cloud/seed/nocloud-net, so the seed must live here.
+sudo mount "${BOOT_PART}" "${BOOT_MOUNT}"
+sudo tee "${BOOT_MOUNT}/meta-data" > /dev/null <<EOF
+dsmode: local
 instance-id: iid-$(date +%s)
 local-hostname: raspberrypi
 EOF
-sudo cp "${SCRIPT_DIR}/user-data" "${MOUNT_DIR}/var/lib/cloud/seed/nocloud-net/user-data"
+sudo cp "${SCRIPT_DIR}/user-data" "${BOOT_MOUNT}/user-data"
+sudo umount "${BOOT_MOUNT}"
 
-sudo install -d -m 700 "${MOUNT_DIR}/root/.ssh"
-sudo install -m 600 -o root -g root "${STORAGEBOX_KEY_PATH}" "${MOUNT_DIR}/root/.ssh/storagebox"
-sudo install -m 600 -o root -g root /dev/stdin "${MOUNT_DIR}/root/.env" <<EOF
+# Write secrets onto the root partition
+sudo mount "${ROOT_PART}" "${ROOT_MOUNT}"
+
+sudo install -d -m 700 "${ROOT_MOUNT}/root/.ssh"
+sudo install -m 600 -o root -g root "${STORAGEBOX_KEY_PATH}" "${ROOT_MOUNT}/root/.ssh/storagebox"
+sudo install -m 600 -o root -g root /dev/stdin "${ROOT_MOUNT}/root/.env" <<EOF
 STORAGEBOX_USERNAME=${STORAGEBOX_USERNAME}
 STORAGEBOX_HOSTNAME=${STORAGEBOX_HOSTNAME}
 SAMBA_PERSONAL_PASSWORD=${SAMBA_PERSONAL_PASSWORD}
 SAMBA_MUSIC_PASSWORD=${SAMBA_MUSIC_PASSWORD}
 EOF
 
-sudo umount "${MOUNT_DIR}"
-rmdir "${MOUNT_DIR}"
+sudo umount "${ROOT_MOUNT}"
 
 echo "Done! Next steps:"
 echo "1. Connect disk to Raspberry Pi"
