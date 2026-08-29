@@ -10,4 +10,4 @@ rsync \
   --recursive \
   --delete \
   /shares/ \
-  "${STORAGEBOX_USERNAME}"@"${STORAGEBOX_HOSTNAME}":/home/backups/personal-raspberrypi-2
+  "${STORAGEBOX_USERNAME}"@"${STORAGEBOX_HOSTNAME}":/home/backups/raspberrypi-home
