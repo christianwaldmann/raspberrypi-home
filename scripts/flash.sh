@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="${1:?Usage: $0 <base-image.img>}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BASE_IMAGE_REPO="christianwaldmann/raspberrypi-base-image"
+CACHE_DIR="${HOME}/.cache/raspberrypi-home"
 if [[ -f "${SCRIPT_DIR}/.env.local" ]]; then
     set -a
     # shellcheck source=/dev/null
@@ -20,6 +21,34 @@ SSH_PUBLIC_KEY_PATH="${SSH_PUBLIC_KEY_PATH:-${HOME}/.ssh/id_rsa.pub}"
 SSH_PUBKEY="$(cat "${SSH_PUBLIC_KEY_PATH}")"
 [[ -n "${SSH_PUBKEY}" ]] || { echo "No SSH public key found at ${SSH_PUBLIC_KEY_PATH}" >&2; exit 1; }
 command -v envsubst >/dev/null 2>&1 || { echo "envsubst (gettext) is required" >&2; exit 1; }
+command -v gh >/dev/null 2>&1 || { echo "gh CLI is required" >&2; exit 1; }
+
+if [[ $# -ge 1 ]]; then
+    IMAGE="$1"
+    [[ -f "${IMAGE}" ]] || { echo "No such file: ${IMAGE}" >&2; exit 1; }
+else
+    menu=$(mktemp)
+    while IFS=$'\t' read -r name id; do
+        printf '%s\t%s\n' "${name}" "${id}" >> "${menu}"
+    done < <(gh api "repos/${BASE_IMAGE_REPO}/releases/latest" \
+        --jq '.assets[] | [.name, .id] | @tsv')
+
+    selection=$(fzf --height 60% --with-nth=1 --delimiter='\t' < "${menu}") || exit 1
+    rm -f "${menu}"
+    [[ -n "${selection}" ]] || { echo "No image selected"; exit 1; }
+    asset_name="${selection%%$'\t'*}"
+    asset_id="${selection##*$'\t'}"
+
+    mkdir -p "${CACHE_DIR}"
+    IMAGE="${CACHE_DIR}/${asset_name}"
+    if [[ ! -f "${IMAGE}" ]]; then
+        echo "Downloading ${asset_name}"
+        gh api "repos/${BASE_IMAGE_REPO}/releases/assets/${asset_id}" \
+            -H "Accept: application/octet-stream" > "${IMAGE}"
+    fi
+fi
+
+echo "Selected image: ${IMAGE}"
 
 echo "Select device to flash:"
 devices=$(lsblk -d -o NAME,SIZE,MODEL -n | grep -v "loop" | grep -v "ram")
@@ -34,7 +63,12 @@ echo "WARNING: All data on /dev/${device} will be erased!"
 read -r -p "Continue? (yes/no): " confirm
 [[ "$confirm" == "yes" ]] || { echo "Aborted."; exit 1; }
 
-sudo dd if="${IMAGE}" of="/dev/${device}" bs=4M status=progress
+# Release assets are xz-compressed; decompress on the fly while flashing
+if [[ "${IMAGE}" == *.xz ]]; then
+    sudo sh -c "xzcat '${IMAGE}' | dd of='/dev/${device}' bs=4M status=progress"
+else
+    sudo dd if="${IMAGE}" of="/dev/${device}" bs=4M status=progress
+fi
 sudo sync
 sudo udevadm settle
 

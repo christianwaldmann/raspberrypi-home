@@ -11,8 +11,10 @@ Home-server app config for the Raspberry Pi: samba via docker-compose + STORAGEB
 ## Flash a new SD card
 
 ```bash
-./scripts/flash.sh /path/to/base-image.img
+./scripts/flash.sh [path/to/base-image.img]
 ```
+
+Without an argument, picks an image from the latest [raspberrypi-base-image](https://github.com/christianwaldmann/raspberrypi-base-image) release via fzf and caches it in `~/.cache/raspberrypi-home`.
 
 Flash writes the cloud-init seed and your secrets onto the SD card. On first boot the Pi clones this repo to `/app` and runs `config/setup.sh`.
 
