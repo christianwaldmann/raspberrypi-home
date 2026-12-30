@@ -1,0 +1,7 @@
+http://pihole.internal {
+	reverse_proxy pihole:80
+}
+
+http://gitea.internal {
+	reverse_proxy gitea:3000
+}
