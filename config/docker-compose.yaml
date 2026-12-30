@@ -1,7 +1,7 @@
 services:
 
   samba:
-    image: dperson/samba
+    image: dperson/samba:latest@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869
     container_name: samba
     restart: unless-stopped
     ports:
@@ -18,7 +18,7 @@ services:
       -s "music;/music;yes;no;no;music" -u "music;${SAMBA_MUSIC_PASSWORD:?SAMBA_MUSIC_PASSWORD not set}" -p
 
   pihole:
-    image: pihole/pihole
+    image: pihole/pihole:2026.12.0@sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026
     container_name: pihole
     restart: unless-stopped
     ports:
