@@ -31,7 +31,7 @@ services:
       FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD:?PIHOLE_PASSWORD not set}
       # Required with docker's bridge network, otherwise LAN queries are ignored
       FTLCONF_dns_listeningMode: ALL
-      FTLCONF_dns_hosts: ${PI_IP:?PI_IP not set} pihole.internal gitea.internal
+      FTLCONF_misc_dnsmasq_lines: host-record=pihole.internal,gitea.internal,${PI_IP:?PI_IP not set}
 
   gitea:
     image: gitea/gitea:29.0.0@sha256:33bc0c980fc8e4b4760f14b4c0beeed6c0539127f8c14d7b1a474091b54b2605

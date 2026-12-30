@@ -40,7 +40,7 @@ Web UI: `http://gitea.internal`. On first start, create the admin account on the
 
 ## Service names
 
-Caddy serves the web UIs as `<service>.internal` on port 80. The names only resolve on devices that use Pi-hole as DNS server. To add a service, add its name to `FTLCONF_dns_hosts` in `docker-compose.yaml` and a block to the `Caddyfile`.
+Caddy serves the web UIs as `<service>.internal` on port 80. The names only resolve on devices that use Pi-hole as DNS server. To add a service, add its name to `FTLCONF_misc_dnsmasq_lines` in `docker-compose.yaml` and a block to the `Caddyfile`. DNS records for other devices can be added in the Pi-hole UI.
 
 ## Secrets (never committed)
 
