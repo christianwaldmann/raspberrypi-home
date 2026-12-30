@@ -1,6 +1,6 @@
 # raspberrypi-home
 
-Home-server app config for the Raspberry Pi: samba and Pi-hole via docker-compose + STORAGEBOX backup.
+Home-server app config for the Raspberry Pi: samba, Pi-hole and Gitea via docker-compose + STORAGEBOX backup.
 
 ## Layout
 
@@ -33,6 +33,10 @@ When a new secret was added, first add it to `/app/config/.env` on the Pi (it is
 ## Pi-hole
 
 Web UI: `http://raspberrypi-home/admin`, login with `PIHOLE_PASSWORD`. To use it for the whole network, set the Pi's IP as DNS server in your router.
+
+## Gitea
+
+Web UI: `http://raspberrypi-home:3000`. On first start, create the admin account on the install page (under "Administrator Account Settings"); registration is disabled. SSH clone URLs use port 2222.
 
 ## Secrets (never committed)
 

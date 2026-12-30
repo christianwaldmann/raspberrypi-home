@@ -32,3 +32,21 @@ services:
       FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD:?PIHOLE_PASSWORD not set}
       # Required with docker's bridge network, otherwise LAN queries are ignored
       FTLCONF_dns_listeningMode: ALL
+
+  gitea:
+    image: gitea/gitea:29.0.0@sha256:33bc0c980fc8e4b4760f14b4c0beeed6c0539127f8c14d7b1a474091b54b2605
+    container_name: gitea
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    volumes:
+      - /data/gitea:/data
+    environment:
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__server__DOMAIN: raspberrypi-home
+      GITEA__server__ROOT_URL: http://raspberrypi-home:3000/
+      GITEA__server__SSH_DOMAIN: raspberrypi-home
+      GITEA__server__SSH_PORT: 2222
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__actions__ENABLED: "false"
