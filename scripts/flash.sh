@@ -98,10 +98,12 @@ trap cleanup EXIT
 # live on /boot/firmware: raspios's seedfrom overrides any other location.
 USER_DATA="$(mktemp)"
 export WIFI_SSID WIFI_PASSWORD SSH_PUBKEY
+# shellcheck disable=SC2016
 envsubst '$WIFI_SSID $WIFI_PASSWORD $SSH_PUBKEY' \
   < "${SCRIPT_DIR}/bootstrap/user-data.tpl" > "${USER_DATA}"
 
 WIFI_CONN="$(mktemp)"
+# shellcheck disable=SC2016
 envsubst '$WIFI_SSID $WIFI_PASSWORD' \
   < "${SCRIPT_DIR}/bootstrap/homewifi.nmconnection.tpl" > "${WIFI_CONN}"
 
