@@ -1,11 +1,11 @@
 # raspberrypi-home
 
-Home-server app config for the Raspberry Pi: samba, Pi-hole and Gitea via docker-compose + STORAGEBOX backup.
+Home-server app config for the Raspberry Pi: samba, Pi-hole, Gitea and Caddy via docker-compose + STORAGEBOX backup.
 
 ## Layout
 
 - `scripts/` — laptop-side tools you run on your computer: `flash.sh`, `update-config.sh`
-- `config/` — the app that runs on the Pi (cloned to `/app`, so it lives at `/app/config`): `docker-compose.yaml`, `setup.sh`, `backup.sh`, `update-config.sh`
+- `config/` — the app that runs on the Pi (cloned to `/app`, so it lives at `/app/config`): `docker-compose.yaml`, `Caddyfile`, `setup.sh`, `backup.sh`, `update-config.sh`
 - `bootstrap/` — first-boot templates rendered by `flash.sh`: `user-data.tpl`, `homewifi.nmconnection.tpl`
 
 ## Flash a new SD card
@@ -32,11 +32,15 @@ When a new secret was added, first add it to `/app/config/.env` on the Pi (it is
 
 ## Pi-hole
 
-Web UI: `http://raspberrypi-home/admin`, login with `PIHOLE_PASSWORD`. To use it for the whole network, set the Pi's IP as DNS server in your router.
+Web UI: `http://pihole.internal/admin`, login with `PIHOLE_PASSWORD`. To use it for the whole network, set the Pi's IP as DNS server in your router.
 
 ## Gitea
 
-Web UI: `http://raspberrypi-home:3000`. On first start, create the admin account on the install page (under "Administrator Account Settings"); registration is disabled. SSH clone URLs use port 2222.
+Web UI: `http://gitea.internal`. On first start, create the admin account on the install page (under "Administrator Account Settings"); registration is disabled. SSH clone URLs use port 2222.
+
+## Service names
+
+Caddy serves the web UIs as `<service>.internal` on port 80. The names only resolve on devices that use Pi-hole as DNS server. To add a service, add its name to `FTLCONF_dns_hosts` in `docker-compose.yaml` and a block to the `Caddyfile`.
 
 ## Secrets (never committed)
 
@@ -48,6 +52,7 @@ STORAGEBOX_HOSTNAME=...
 SAMBA_PERSONAL_PASSWORD=...
 SAMBA_MUSIC_PASSWORD=...
 PIHOLE_PASSWORD=...
+PI_IP=...
 WIFI_SSID=...
 WIFI_PASSWORD=...
 SSH_PUBLIC_KEY_PATH=...
