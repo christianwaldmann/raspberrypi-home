@@ -1,6 +1,6 @@
 # raspberrypi-home
 
-Home-server app config for the Raspberry Pi: samba via docker-compose + STORAGEBOX backup.
+Home-server app config for the Raspberry Pi: samba and Pi-hole via docker-compose + STORAGEBOX backup.
 
 ## Layout
 
@@ -28,6 +28,12 @@ Before flashing, `.env.local` must also contain `WIFI_SSID`, `WIFI_PASSWORD`, an
 
 This SSHes into the Pi and runs `config/update-config.sh` in `/app/config` (git pull + `docker compose up -d`).
 
+When a new secret was added, first add it to `/app/config/.env` on the Pi (it is only written at flash time).
+
+## Pi-hole
+
+Web UI: `http://raspberrypi/admin`, login with `PIHOLE_PASSWORD`. To use it for the whole network, set the Pi's IP as DNS server in your router.
+
 ## Secrets (never committed)
 
 Create `.env.local` (gitignored) in this repo:
@@ -37,6 +43,7 @@ STORAGEBOX_USERNAME=...
 STORAGEBOX_HOSTNAME=...
 SAMBA_PERSONAL_PASSWORD=...
 SAMBA_MUSIC_PASSWORD=...
+PIHOLE_PASSWORD=...
 WIFI_SSID=...
 WIFI_PASSWORD=...
 SSH_PUBLIC_KEY_PATH=...
