@@ -13,11 +13,10 @@ rsync \
   /shares/ \
   "${STORAGEBOX_USERNAME}"@"${STORAGEBOX_HOSTNAME}":/home/backups/raspberrypi-home
 
-# Separate target dir: the --delete above would remove it from raspberrypi-home.
-# --archive keeps permissions, which the git hooks need after a restore.
 rsync \
   -e "ssh -p 23 -i /root/.ssh/storagebox -o StrictHostKeyChecking=no" \
   --archive \
   --delete \
-  /data/gitea/ \
-  "${STORAGEBOX_USERNAME}"@"${STORAGEBOX_HOSTNAME}":/home/backups/raspberrypi-home-gitea
+  --exclude '/pihole/pihole-FTL.db*' \
+  /data/ \
+  "${STORAGEBOX_USERNAME}"@"${STORAGEBOX_HOSTNAME}":/home/backups/raspberrypi-home-data
