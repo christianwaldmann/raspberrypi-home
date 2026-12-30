@@ -111,7 +111,7 @@ sudo mount "${BOOT_PART}" "${BOOT_MOUNT}"
 sudo tee "${BOOT_MOUNT}/meta-data" > /dev/null <<EOF
 dsmode: local
 instance-id: iid-$(date +%s)
-local-hostname: raspberrypi
+local-hostname: raspberrypi-home
 EOF
 sudo cp "${USER_DATA}" "${BOOT_MOUNT}/user-data"
 
@@ -156,4 +156,4 @@ sudo umount "${ROOT_MOUNT}"
 echo "Done! Next steps:"
 echo "1. Connect disk to Raspberry Pi"
 echo "2. Power on and wait ~2-3 min for cloud-init"
-echo "3. ssh pi@raspberrypi"
+echo "3. ssh pi@raspberrypi-home"

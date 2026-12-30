@@ -32,7 +32,7 @@ When a new secret was added, first add it to `/app/config/.env` on the Pi (it is
 
 ## Pi-hole
 
-Web UI: `http://raspberrypi/admin`, login with `PIHOLE_PASSWORD`. To use it for the whole network, set the Pi's IP as DNS server in your router.
+Web UI: `http://raspberrypi-home/admin`, login with `PIHOLE_PASSWORD`. To use it for the whole network, set the Pi's IP as DNS server in your router.
 
 ## Secrets (never committed)
 
