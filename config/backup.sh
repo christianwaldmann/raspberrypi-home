@@ -2,6 +2,7 @@
 set -euo pipefail
 
 set -a
+# shellcheck source=/dev/null
 source /app/config/.env
 set +a
 
