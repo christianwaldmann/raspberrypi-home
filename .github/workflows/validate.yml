@@ -15,6 +15,7 @@ jobs:
         env:
           SAMBA_PERSONAL_PASSWORD: ci-dummy
           SAMBA_MUSIC_PASSWORD: ci-dummy
+          PIHOLE_PASSWORD: ci-dummy
         run: docker compose -f config/docker-compose.yaml config --quiet
 
       - name: Shellcheck scripts

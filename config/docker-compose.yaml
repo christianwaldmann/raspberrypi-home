@@ -16,3 +16,19 @@ services:
     command: >
       -s "personal;/personal;yes;no;no;personal" -u "personal;${SAMBA_PERSONAL_PASSWORD:?SAMBA_PERSONAL_PASSWORD not set}" -p
       -s "music;/music;yes;no;no;music" -u "music;${SAMBA_MUSIC_PASSWORD:?SAMBA_MUSIC_PASSWORD not set}" -p
+
+  pihole:
+    image: pihole/pihole
+    container_name: pihole
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "80:80"
+    volumes:
+      - /data/pihole:/etc/pihole
+    environment:
+      TZ: Europe/Berlin
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD:?PIHOLE_PASSWORD not set}
+      # Required with docker's bridge network, otherwise LAN queries are ignored
+      FTLCONF_dns_listeningMode: ALL
